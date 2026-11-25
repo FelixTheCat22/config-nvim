@@ -743,6 +743,11 @@ do
   ---@type table<string, vim.lsp.Config>
   local servers = {
     jdtls = {}, -- Java LSP
+    qml_language_server = {
+      cmd = { "qml-language-server" },
+      filetypes = { "qml" },
+      root_markers = { { "qmldir", "shell.qml" }, ".git" },
+    }, -- QML for quickshell
     -- clangd = {},
     -- gopls = {},
     -- pyright = {},
@@ -789,6 +794,11 @@ do
     },
   }
 
+  ---@type List<string>
+  local manually_installed = {
+    "qml_language_server",
+  }
+
   vim.pack.add {
     gh 'neovim/nvim-lspconfig',
     gh 'mason-org/mason.nvim',
@@ -811,7 +821,7 @@ do
   --    :Mason
   --
   -- You can press `g?` for help in this menu.
-  local ensure_installed = vim.tbl_keys(servers or {})
+  local ensure_installed = vim.iter(vim.tbl_keys(servers or {})):filter(function(server) return not vim.list_contains(manually_installed, server) end):totable()
   vim.list_extend(ensure_installed, {
     -- You can add other tools here that you want Mason to install
   })
